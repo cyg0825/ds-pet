@@ -11,6 +11,7 @@ import { readProgress } from './progress.ts';
 import { takeMenuEvents } from './menu-service.ts';
 import { getStateSnapshot } from './state-service.ts';
 import { dicts, makePetConfigSection, NS, petBridge } from './settings.ts';
+import { rememberSettingsOpener, startSettingsOpenPoll } from './settings/open-bridge.ts';
 import { initNotify } from './notify.ts';
 import { initVisibilityReport } from './visibility-report.ts';
 import { mountBaifan } from './baifan.ts';
@@ -194,6 +195,37 @@ export function makeFactory(): (require: (mod: string) => any) => any {
       // 设置页「桌宠配置」：大小、位置、模型，保存即时生效。
       // useRef 供「AI 模型」下拉的浮层定位与外部点击判定使用。
       const PetConfigSection = makePetConfigSection({ h, useState, useEffect, useRef, useCallback, t }, ctx);
+      // 设置外壳的 openSection 不在任何可抢的组件槽里：settings.launcher 是 single 槽，
+      // 内置账户菜单（order 0）会压过本插件（order 95），注册 hook 永远渲染不到、拿不到 openSettings。
+      // 外壳把 store handle 挂在 sidebar.settings 槽的 entry 上（create() 固定返回同一实例），
+      // 这里通过公开 entries/subscribe 读它，直接调 openSection('pet-config')，不遮蔽任何组件。
+      ctx.effect(() => {
+        /** 从外壳 entry 取 openSection；取不到就清掉 opener，等下次 subscribe 再试。 */
+        const sync = () => {
+          const entries = typeof ctx.slots.entries === 'function' ? ctx.slots.entries('sidebar.settings') : [];
+          const entry = entries[0];
+          const handle = entry?.store;
+          if (!handle || typeof handle.create !== 'function') {
+            rememberSettingsOpener(undefined);
+            return;
+          }
+          try {
+            const actions = handle.create()?.actions;
+            if (typeof actions?.openSection === 'function') {
+              rememberSettingsOpener((id) => actions.openSection(id ?? 'pet-config'));
+              return;
+            }
+          } catch {
+            /* 外壳正在卸载，下一拍再试 */
+          }
+          rememberSettingsOpener(undefined);
+        };
+        sync();
+        return typeof ctx.slots.subscribe === 'function' ? ctx.slots.subscribe('sidebar.settings', sync) : undefined;
+      }, 'dsh-pet: settings opener from shell store');
+      // 一次性信号轮询：菜单 POST，本页 GET 后调用上面的 opener。
+      ctx.effect(() => startSettingsOpenPoll(), 'dsh-pet: open settings poll');
+
       ctx.slots.inject('settings.section', function* () {
         yield ctx.slots.register(
           { name: 'settings.section', id: 'pet-config', order: 30, label: () => t('nav'), inject: () => ({ t }) },

@@ -69,6 +69,10 @@ Object.assign(PetSprite.prototype, {
       tools.concat(S.buildMenuTree(this.animations), tail, more ? [more] : []),
       this.pet.menu,
     );
+    // 桌面模式固定置顶「桌宠设置」：点一下直接打开 DSH 设置页的 pet-config 分区，
+    // 不必先回主窗口再绕左下角齿轮。放在一级菜单过滤之后，用户改菜单顺序也藏不掉它；
+    // 独立模式的「打开 AI 设置」已经是设置入口，不重复加。
+    if (OPEN_TARGET === 'desktop') tree.unshift({ label: '桌宠设置', action: 'settings' });
     if (!tree.length) return;
     this.menuOpen = true;
     this.setInteractive(true); // 菜单是窗口内 DOM：悬停期间整窗保持可交互，关闭后恢复命中区穿透
@@ -119,6 +123,15 @@ Object.assign(PetSprite.prototype, {
           /* 上报失败不影响本地：注册方下次轮询自然拿不到这次触发 */
         });
       }
+      return;
+    }
+    if (leaf.action === 'settings') {
+      // 一次性信号：客户端轮询到后调用 DSH 设置启动器的 openSettings('pet-config')。
+      // 先置位再聚焦，设置页打开时窗口已经在前面，不会只听见后台切换。
+      S.postAction(BASE + '/settings/open', {}).catch(() => {
+        /* 宿主没起来：退化为只聚焦主窗口，不弹错误 */
+      });
+      if (window.petBridge) window.petBridge.focusDshHost(config.revealScheme);
       return;
     }
     if (leaf.action === 'open-site') {

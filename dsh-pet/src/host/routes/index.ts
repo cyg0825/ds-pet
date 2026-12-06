@@ -24,6 +24,7 @@ import { handleMotionRoutes } from './motion.ts';
 import { handlePlaybackRoutes } from './playback.ts';
 import { handleRevealRoutes } from './reveal.ts';
 import { handleSessionRoutes } from './session.ts';
+import { handleSettingsOpenRoutes } from './settings-open.ts';
 import { handleStateRoutes } from './state.ts';
 import { handleSleepRoutes } from './sleep.ts';
 import { handleTodoRoutes } from './todos.ts';
@@ -38,6 +39,7 @@ const HANDLERS: readonly RouteHandler[] = [
   handleRevealRoutes,
   handleFocusBrowserRoutes,
   handleMenuRoutes,
+  handleSettingsOpenRoutes,
   handleStateRoutes,
   handleSessionRoutes,
   handleVisibilityRoutes,
