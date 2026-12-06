@@ -147,6 +147,25 @@ export function saveUserConfig(
   if (vte !== undefined && !topFieldValid('voiceTodoEnabled', vte)) return null;
   const vne = o.voiceNotifyEnabled;
   if (vne !== undefined && !topFieldValid('voiceNotifyEnabled', vne)) return null;
+  // TTS 失败时的系统语音兜底开关（全局布尔）：与上面几个布尔同语义。
+  const vfe = o.voiceFallbackEnabled;
+  if (vfe !== undefined && !topFieldValid('voiceFallbackEnabled', vfe)) return null;
+  // 语音唤醒（全局默认）：总开关 / 唤醒词 / 应答台词 / 两个等待窗口 / 能量阈值 / 调试日志。
+  // 校验全部复用读取侧的 topFieldValid，读写同一份规则。
+  const we = o.wakeEnabled;
+  if (we !== undefined && !topFieldValid('wakeEnabled', we)) return null;
+  const ww = o.wakeWords;
+  if (ww !== undefined && !topFieldValid('wakeWords', ww)) return null;
+  const wat = o.wakeAckText;
+  if (wat !== undefined && !topFieldValid('wakeAckText', wat)) return null;
+  const wlt = o.wakeListenTimeoutMs;
+  if (wlt !== undefined && !topFieldValid('wakeListenTimeoutMs', wlt)) return null;
+  const wfu = o.wakeFollowUpMs;
+  if (wfu !== undefined && !topFieldValid('wakeFollowUpMs', wfu)) return null;
+  const wth = o.wakeThreshold;
+  if (wth !== undefined && !topFieldValid('wakeThreshold', wth)) return null;
+  const wdbg = o.wakeDebug;
+  if (wdbg !== undefined && !topFieldValid('wakeDebug', wdbg)) return null;
   // 系统托盘开关（全局，仅桌面模式）：与上面几个全局布尔同语义——传了必须是布尔，没传走透传保留。
   const te = o.trayEnabled;
   if (te !== undefined && typeof te !== 'boolean') return null;
@@ -220,6 +239,14 @@ export function saveUserConfig(
   if (vwe !== undefined) outConfig.voiceWhisperEnabled = vwe;
   if (vte !== undefined) outConfig.voiceTodoEnabled = vte;
   if (vne !== undefined) outConfig.voiceNotifyEnabled = vne;
+  if (vfe !== undefined) outConfig.voiceFallbackEnabled = vfe;
+  if (we !== undefined) outConfig.wakeEnabled = we;
+  if (ww !== undefined) outConfig.wakeWords = (ww as unknown[]).map((item) => String(item).trim());
+  if (wat !== undefined) outConfig.wakeAckText = String(wat).trim();
+  if (wlt !== undefined) outConfig.wakeListenTimeoutMs = Number(wlt);
+  if (wfu !== undefined) outConfig.wakeFollowUpMs = Number(wfu);
+  if (wth !== undefined) outConfig.wakeThreshold = Number(wth);
+  if (wdbg !== undefined) outConfig.wakeDebug = wdbg;
   if (sp !== undefined) outConfig.speechProvider = sp;
   if (bp !== undefined) outConfig.balanceProvider = bp;
   if (mem !== undefined) outConfig.memory = cleanMemory(mem as Record<string, unknown>);
@@ -254,6 +281,14 @@ export function saveUserConfig(
   if (vwe !== undefined) bodyOwned.add('voiceWhisperEnabled');
   if (vte !== undefined) bodyOwned.add('voiceTodoEnabled');
   if (vne !== undefined) bodyOwned.add('voiceNotifyEnabled');
+  if (vfe !== undefined) bodyOwned.add('voiceFallbackEnabled');
+  if (we !== undefined) bodyOwned.add('wakeEnabled');
+  if (ww !== undefined) bodyOwned.add('wakeWords');
+  if (wat !== undefined) bodyOwned.add('wakeAckText');
+  if (wlt !== undefined) bodyOwned.add('wakeListenTimeoutMs');
+  if (wfu !== undefined) bodyOwned.add('wakeFollowUpMs');
+  if (wth !== undefined) bodyOwned.add('wakeThreshold');
+  if (wdbg !== undefined) bodyOwned.add('wakeDebug');
   if (sp !== undefined) bodyOwned.add('speechProvider');
   if (bp !== undefined) bodyOwned.add('balanceProvider');
   if (mem !== undefined) bodyOwned.add('memory');

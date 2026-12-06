@@ -1,5 +1,5 @@
 /**
- * 语音卡：四个播报开关与音色、音量。
+ * 语音卡：五个播报开关（含 TTS 失败兜底）与音色、音量。
  *
  * 切换只改本地状态、随「保存」整包写入——即时写盘会重启桌面 Helper、重建全部桌面宠物窗口。
  * 音色选择器由外壳注入（与模型卡注入 picker 同构），卡片本身不硬编码任何音色 id。
@@ -13,7 +13,7 @@ import { makeUiKit, numberInputProps } from './ui.ts';
 
 export type { VoiceOption } from './picker/voice-picker.ts';
 
-/** 语音卡的默认值切片：只含本卡控件对应的那七项。 */
+/** 语音卡的默认值切片：只含本卡控件对应的那八项。 */
 export interface VoiceCardDefaults {
   /** 手动播报开关。 */
   readonly enabled: boolean;
@@ -22,6 +22,8 @@ export interface VoiceCardDefaults {
   readonly whisperEnabled: boolean;
   readonly todoEnabled: boolean;
   readonly notifyEnabled: boolean;
+  /** TTS 合成失败时用系统语音兜底。 */
+  readonly fallbackEnabled: boolean;
   readonly speechProvider: string;
 }
 
@@ -43,6 +45,8 @@ export interface VoiceCardProps {
   readonly todoEnabled: boolean;
   /** 工作状态播报要不要念出来。 */
   readonly notifyEnabled: boolean;
+  /** 合成失败时用系统语音兜底念出来。 */
+  readonly fallbackEnabled: boolean;
   /** 切换手动播报开关。 */
   readonly onToggle: (value: boolean) => void;
   /** 选择音色。 */
@@ -55,6 +59,8 @@ export interface VoiceCardProps {
   readonly onTodoToggle: (value: boolean) => void;
   /** 切换工作状态播报。 */
   readonly onNotifyToggle: (value: boolean) => void;
+  /** 切换合成失败时的系统语音兜底。 */
+  readonly onFallbackToggle: (value: boolean) => void;
   /** 当前语音识别实现 id。 */
   readonly speechProvider: string;
   /** 可选识别实现；为空时下拉只显示当前值（列表还没拉回来或拉取失败）。 */
@@ -97,15 +103,21 @@ export function makeVoiceCard(
             props.busy || props.defaults === null,
           ),
         ),
-        // 第一行四个开关：四类语音各一个，必须相邻，读得出是「同一类」；
-        // 后两行是音色、音量与识别实现——每格都要可见标签，只显示当前值读者猜不出是什么。
+        // 前两行五个开关：四类语音各一个 + 合成失败兜底，必须相邻，读得出是「同一类」；
+        // 后面是音色、音量与识别实现——每格都要可见标签，只显示当前值读者猜不出是什么。
         h('div', {
-          className: 'dsh-pet-cfg__grid4',
+          className: 'dsh-pet-cfg__grid3',
           children: [
             toggleCell('voiceEnabled', props.enabled, props.busy, props.onToggle),
             toggleCell('voiceWhisperEnabled', props.whisperEnabled, props.busy, props.onWhisperToggle),
             toggleCell('voiceTodoEnabled', props.todoEnabled, props.busy, props.onTodoToggle),
+          ],
+        }),
+        h('div', {
+          className: 'dsh-pet-cfg__grid2',
+          children: [
             toggleCell('voiceNotifyEnabled', props.notifyEnabled, props.busy, props.onNotifyToggle),
+            toggleCell('voiceFallbackEnabled', props.fallbackEnabled, props.busy, props.onFallbackToggle),
           ],
         }),
         h('div', {

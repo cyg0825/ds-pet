@@ -10,7 +10,7 @@
 export function globalsScript(): string {
   return `
 function globalCards() {
-  return [globalFlagsCard, voiceCard, balanceCard, fontCard, physicsCard, motionCard, modelCard, memoryCard, environmentCard, advancedCard];
+  return [globalFlagsCard, voiceCard, wakeCard, balanceCard, fontCard, physicsCard, motionCard, modelCard, memoryCard, environmentCard, advancedCard];
 }
 
 function setGlobal(key, value) {
@@ -91,7 +91,25 @@ function voiceCard() {
     toggleRow('g-voice-whisper', '周期碎碎念也念出来', '定时生成的那句碎碎念念出来。', g.voiceWhisperEnabled, (value) => setGlobal('voiceWhisperEnabled', value)),
     toggleRow('g-voice-todo', '待办提醒也念出来', '到点的待办提醒念出来。', g.voiceTodoEnabled, (value) => setGlobal('voiceTodoEnabled', value)),
     toggleRow('g-voice-notify', '通知播报', '任务完成、出错、等你确认时念一句配置的工作状态文案；页面被藏起来也照样念。', g.voiceNotifyEnabled, (value) => setGlobal('voiceNotifyEnabled', value)),
+    toggleRow('g-voice-fallback', '合成失败兜底', 'TTS 合成失败（如 Edge 被限流）时用系统语音念出来：macOS 走 say，其它平台退浏览器语音。只影响有没有声，不改缓存与气泡。默认开启。', g.voiceFallbackEnabled, (value) => setGlobal('voiceFallbackEnabled', value)),
     selectField('g-speech-provider', '语音识别', g.speechProvider, speechProviders.map((item) => ({ value: item.id, label: item.name })), (value) => setGlobal('speechProvider', value), '按住录音后交给哪个实现转写。装了对应插件才会出现多个选项；选中的实现不可用时识别会明确报错，不会自动换一个。'),
+  ]);
+}
+
+function wakeCard() {
+  const g = state.globals;
+  const wordsText = (g.wakeWords || []).join(', ');
+  return card('语音唤醒', '桌面模式下常开麦克风，叫名字就打开对话并自动把下一句话发出去；网页端没有常驻监听。随保存写入用户配置。', [
+    toggleRow('g-wake', '语音唤醒', '打开后桌面 Helper 持续本地静音切句，命中唤醒词才识别；关掉后完全不动麦克风。仅桌面模式生效。', g.wakeEnabled, (value) => setGlobal('wakeEnabled', value)),
+    toggleRow('g-wake-debug', '识别日志', '把每次听到并识别出的文字写进 logs.txt，排障用；日常建议关闭。', g.wakeDebug, (value) => setGlobal('wakeDebug', value)),
+    textField('g-wake-words', '唤醒词', wordsText, (value) => {
+      const words = value.split(/[,，、;；\\n]/).map((item) => item.trim()).filter(Boolean);
+      setGlobal('wakeWords', words);
+    }, { placeholder: '小鲸鱼, 小金鱼, 小鲸', hint: '逗号或顿号分隔，识别文本里出现任意一个即算唤醒。鲸/金同音，建议把常见转写一起写上。' }),
+    textField('g-wake-ack', '应答台词', g.wakeAckText, (value) => setGlobal('wakeAckText', value), { placeholder: '我在呢～', hint: '被叫醒时先说这一句；没开语音播报时只弹气泡不出声。留空则不应答。' }),
+    numberField('g-wake-listen', '等待开口（毫秒）', g.wakeListenTimeoutMs, (value) => setGlobal('wakeListenTimeoutMs', Math.round(clampNumber(value, 0, 600000, 9000))), { min: 0, max: 600000, step: 100, hint: '唤醒后等用户把问题说完的窗口；超时就把自动打开的空对话收起来。' }),
+    numberField('g-wake-follow', '追问窗口（毫秒）', g.wakeFollowUpMs, (value) => setGlobal('wakeFollowUpMs', Math.round(clampNumber(value, 0, 600000, 12000))), { min: 0, max: 600000, step: 100, hint: '一轮回答后继续等追问的窗口；0 = 每次都重新叫名字。' }),
+    numberField('g-wake-threshold', '静音阈值', g.wakeThreshold, (value) => setGlobal('wakeThreshold', clampNumber(value, 0.001, 1, 0.012)), { min: 0.001, max: 1, step: 0.001, hint: '本地静音检测的能量阈值（0.001–1）：环境吵就调高，麦克风钝就调低。' }),
   ]);
 }
 

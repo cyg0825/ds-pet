@@ -58,6 +58,22 @@ export interface SaveFields {
   voiceTodoEnabled: boolean;
   /** 工作状态播报要不要念出来（任务完成 / 出错 / 等确认时念一句配置台词）。 */
   voiceNotifyEnabled: boolean;
+  /** TTS 合成失败时用系统语音兜底念出来。 */
+  voiceFallbackEnabled: boolean;
+  /** 语音唤醒总开关（仅桌面模式）。 */
+  wakeEnabled: boolean;
+  /** 唤醒词列表；非空，保存时已拆好。 */
+  wakeWords: readonly string[];
+  /** 被叫醒时的应答台词；空串 = 只弹气泡不出声。 */
+  wakeAckText: string;
+  /** 唤醒后等用户开口的窗口（毫秒）。 */
+  wakeListenTimeoutMs: number;
+  /** 一轮回答后继续等追问的窗口（毫秒）；0 = 每次都要重新叫名字。 */
+  wakeFollowUpMs: number;
+  /** 本地静音检测能量阈值（0.001–1）。 */
+  wakeThreshold: number;
+  /** 把每次识别结果写进日志的排障开关。 */
+  wakeDebug: boolean;
   /** 语音识别实现 id；缺省表示不提交这一项，服务端保留原值。 */
   speechProvider?: string;
   /** 余额服务商 id：空串 = 跟随当前对话服务商，是有效值，所以必填并总是提交。 */
@@ -109,6 +125,14 @@ export function buildSaveBody(fields: SaveFields): Record<string, unknown> {
     voiceWhisperEnabled: fields.voiceWhisperEnabled,
     voiceTodoEnabled: fields.voiceTodoEnabled,
     voiceNotifyEnabled: fields.voiceNotifyEnabled,
+    voiceFallbackEnabled: fields.voiceFallbackEnabled,
+    wakeEnabled: fields.wakeEnabled,
+    wakeWords: fields.wakeWords,
+    wakeAckText: fields.wakeAckText,
+    wakeListenTimeoutMs: fields.wakeListenTimeoutMs,
+    wakeFollowUpMs: fields.wakeFollowUpMs,
+    wakeThreshold: fields.wakeThreshold,
+    wakeDebug: fields.wakeDebug,
     speechProvider: fields.speechProvider,
     balanceProvider: fields.balanceProvider,
     memory: fields.memory,

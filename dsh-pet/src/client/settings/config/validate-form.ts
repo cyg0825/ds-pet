@@ -10,7 +10,13 @@ import type { FontConfig, ModelSelection, Pet, PhysicsParams } from '../../../sh
 
 /** 校验失败时返回的文案键。 */
 export type InvalidKey =
-  'invalid' | 'invalidPhysics' | 'invalidModel' | 'invalidChatMemory' | 'invalidChatImageLimit' | 'invalidFont';
+  | 'invalid'
+  | 'invalidPhysics'
+  | 'invalidModel'
+  | 'invalidChatMemory'
+  | 'invalidChatImageLimit'
+  | 'invalidFont'
+  | 'invalidWake';
 
 /** 保存前要校验的全部表单值。 */
 export interface FormValues {
@@ -21,6 +27,13 @@ export interface FormValues {
   chatMemory: number;
   chatImageLimit: number;
   font: FontConfig;
+  /** 唤醒词：非空，每项不超过 32 字。 */
+  wakeWords: readonly string[];
+  /** 本地静音检测阈值：0.001–1。 */
+  wakeThreshold: number;
+  /** 唤醒后的等待窗口与追问窗口：0–600000 毫秒。 */
+  wakeListenTimeoutMs: number;
+  wakeFollowUpMs: number;
 }
 
 /** 一处「服务商 + 模型」是否合法：要么都留空（跟随当前对话），要么都非空。 */
@@ -69,5 +82,21 @@ export function validateForm(values: FormValues): InvalidKey | null {
   // 0 = 不限制，合法。
   if (!Number.isFinite(values.chatImageLimit) || values.chatImageLimit < 0) return 'invalidChatImageLimit';
   if (!fontValid(values.font)) return 'invalidFont';
+  // 空唤醒词会让功能永远触发不了；阈值越界则要么听不见、要么被底噪顶满。
+  if (
+    values.wakeWords.length === 0 ||
+    values.wakeWords.some((word) => word.trim() === '' || word.length > 32) ||
+    !Number.isFinite(values.wakeThreshold) ||
+    values.wakeThreshold < 0.001 ||
+    values.wakeThreshold > 1 ||
+    !Number.isFinite(values.wakeListenTimeoutMs) ||
+    values.wakeListenTimeoutMs < 0 ||
+    values.wakeListenTimeoutMs > 600000 ||
+    !Number.isFinite(values.wakeFollowUpMs) ||
+    values.wakeFollowUpMs < 0 ||
+    values.wakeFollowUpMs > 600000
+  ) {
+    return 'invalidWake';
+  }
   return null;
 }

@@ -32,6 +32,10 @@ const valid = (overrides: Partial<FormValues> = {}): FormValues => ({
   chatMemory: 5,
   chatImageLimit: 10,
   font: { ...DEFAULT_FONT },
+  wakeWords: ['小鲸鱼'],
+  wakeThreshold: 0.012,
+  wakeListenTimeoutMs: 9000,
+  wakeFollowUpMs: 12000,
   ...overrides,
 });
 

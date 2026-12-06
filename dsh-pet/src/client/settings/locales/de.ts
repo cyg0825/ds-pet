@@ -167,7 +167,7 @@ export const de: Record<Key, string> = {
     'Zeigt im Desktop-Modus ein Tray-Symbol (Windows: Infobereich, macOS: Menüleiste). Es listet alle Pets der Konfiguration und schaltet die Anzeige um – auch für Pets, die gerade nicht auf dem Desktop sind und kein Fenster zum Rechtsklicken haben. Ohne Tray lässt sich ein Pet nur über den Browser (Einstellungsseite oder Rechtsklick auf das Web-Pet) zurück auf den Desktop holen. Windows blendet das Symbol ohnehin in die „ausgeblendeten Symbole" aus. Nur Desktop-Modus.',
   voiceTitle: 'Sprachausgabe',
   voiceHint:
-    'Vier Schalter und eine Stimme: Jede Art von Sprachausgabe hat ihren eigenen Schalter, keiner hängt von einem anderen ab. Standardmäßig alle aus; wird beim „Speichern" in die Benutzerkonfiguration geschrieben (kein sofortiges Schreiben).',
+    'Fünf Schalter und eine Stimme: Jede Art von Sprachausgabe hat ihren eigenen Schalter, dazu ein Fallback bei Synthesefehlern. Die ersten vier sind standardmäßig aus, der Fallback an; wird beim „Speichern“ geschrieben (kein sofortiges Schreiben).',
   voiceEnabled: 'Manuelles Flüstern sprechen',
   voiceEnabledHint:
     'Spricht Flüstern-Sätze, die über das Kontextmenü oder einen Slash-Befehl ausgelöst werden, sowie Chat-Antworten. Die Lautsprecher-Schaltfläche im Chat-Panel spricht einen einzelnen Satz, sobald Sie sie drücken. Es betrifft nur das Sprechen: Blasen, Chat-Gedächtnis und Systembenachrichtigungs-Popups bleiben unberührt; eine fehlgeschlagene Synthese wird nur protokolliert und unterbricht den Chat nicht.',
@@ -352,5 +352,30 @@ export const de: Record<Key, string> = {
   'motion.turn': 'Drehen',
   'motion.move': 'Bewegen',
   'motion.action': 'Zufallsaktion',
+  wakeTitle: 'Sprach-Weckwort',
+  wakeHint:
+    'Im Desktop-Modus bleibt das Mikrofon offen: Der Name öffnet den Chat und sendet den nächsten Satz automatisch. In der Web-Version gibt es kein Dauerlauschen; ausgeschaltet wird das Mikrofon nie gestartet. Wird mit „Speichern“ geschrieben.',
+  wakeEnabled: 'Sprach-Weckwort',
+  wakeEnabledHint:
+    'Der Desktop-Helper hält das Mikrofon lokal offen und erkennt erst nach einem Weckwort. Aus = Mikrofon wird nie gestartet. Nur Desktop-Modus.',
+  wakeDebug: 'Erkennungsprotokoll',
+  wakeDebugHint: 'Schreibt jeden erkannten Satz in logs.txt (Fehlersuche); für den Alltag aus lassen.',
+  wakeWordsLabel: 'Weckwörter',
+  wakeWordsHint: 'Mit Komma trennen; kommt eines im Transkript vor, wird geweckt. Gängige Homophone ergänzen.',
+  wakeAckLabel: 'Weck-Antwort',
+  wakeAckHint: 'Wird direkt nach dem Wecken gesagt; ohne Sprachausgabe nur als Sprechblase. Leer = keine Antwort.',
+  wakeListenTimeoutLabel: 'Zuhörfenster (ms)',
+  wakeListenTimeoutHint:
+    'Wie lange nach dem Wecken auf die Frage gewartet wird; bei Timeout wird der leere Chat geschlossen.',
+  wakeFollowUpLabel: 'Nachfragefenster (ms)',
+  wakeFollowUpHint: 'Wie lange nach einer Antwort auf eine Nachfrage gewartet wird; 0 = jedes Mal neu ansprechen.',
+  wakeThresholdLabel: 'Stille-Schwelle',
+  wakeThresholdHint: 'Lokale Energieschwelle (0,001–1): in lauter Umgebung höher, bei leisem Mikrofon niedriger.',
+  voiceFallbackEnabled: 'TTS-Fallback',
+  voiceFallbackEnabledHint:
+    'Wenn die Sprachsynthese scheitert (z. B. Edge-Limit), spricht die Systemstimme: say unter macOS, Browser-Sprache sonst. Betrifft nur Ton, nicht Cache oder Sprechblasen. Standard an.',
+  invalidWake:
+    'Sprach-Weckwort prüfen: mindestens ein Weckwort (je ≤32 Zeichen), Schwelle 0,001–1, beide Fenster 0–600000 ms.',
+
   uninstallCmd: 'dsh plugin --profile {profile} remove dsh-pet',
 };

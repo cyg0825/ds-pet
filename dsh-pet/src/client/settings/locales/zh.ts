@@ -159,7 +159,7 @@ export const zh = {
     '桌面模式启动后在通知区域（macOS 为菜单栏）常驻一个图标，列出配置里的全部宠物，勾选就能切换显示位置——包括当前不在桌面、没有窗口可右键的那些。关掉之后要把宠物叫回桌面，只能开浏览器用设置页，或在网页端那只宠物身上右键。Windows 本来就会把它折叠进「隐藏的图标」面板。仅影响桌面模式。',
   voiceTitle: '语音播报',
   voiceHint:
-    '桌宠出声的四个开关与音色：每类语音各一个开关，互不从属。默认全关，随「保存」写入用户配置（不做即时写入）。',
+    '五个开关：四类语音各一个，加一个 TTS 失败兜底。前四项默认关闭，兜底默认开启；随「保存」写入用户配置（不做即时写入）。',
   voiceEnabled: '手动播报',
   voiceEnabledHint:
     '右键菜单、斜杠命令触发的碎碎念，以及对话回复念出来。对话面板的喇叭按钮是单句点播，随时可点。只影响「说不说」：气泡、对话记忆与系统通知弹窗都不受影响；合成失败只留日志，不打断对话。',
@@ -322,6 +322,28 @@ export const zh = {
   'motion.turn': '转向',
   'motion.move': '移动',
   'motion.action': '随机动作',
+  wakeTitle: '语音唤醒',
+  wakeHint:
+    '桌面模式下常开麦克风，叫名字就打开对话并自动把下一句话发出去。网页端没有常驻监听；关掉后完全不碰麦克风。随「保存」写入用户配置。',
+  wakeEnabled: '语音唤醒',
+  wakeEnabledHint: '打开后桌面 Helper 持续本地静音切句，命中唤醒词才识别；关掉后完全不动麦克风。仅桌面模式生效。',
+  wakeDebug: '识别日志',
+  wakeDebugHint: '把每次听到并识别出的文字写进 logs.txt，排障用；日常建议关闭。',
+  wakeWordsLabel: '唤醒词',
+  wakeWordsHint: '逗号或顿号分隔，识别文本里出现任意一个即算唤醒。鲸/金同音，建议把常见转写一起写上。',
+  wakeAckLabel: '应答台词',
+  wakeAckHint: '被叫醒时先说这一句；没开语音播报时只弹气泡不出声。留空则不应答。',
+  wakeListenTimeoutLabel: '等待开口（毫秒）',
+  wakeListenTimeoutHint: '唤醒后等用户把问题说完的窗口；超时就把自动打开的空对话收起来。',
+  wakeFollowUpLabel: '追问窗口（毫秒）',
+  wakeFollowUpHint: '一轮回答后继续等追问的窗口；0 = 每次都重新叫名字。',
+  wakeThresholdLabel: '静音阈值',
+  wakeThresholdHint: '本地静音检测的能量阈值（0.001–1）：环境吵就调高，麦克风钝就调低。',
+  voiceFallbackEnabled: '合成失败兜底',
+  voiceFallbackEnabledHint:
+    'TTS 合成失败（如 Edge 被限流）时用系统语音念出来：macOS 走 say，其它平台退浏览器语音。只影响有没有声，不改缓存与气泡。默认开启。',
+  invalidWake: '请检查语音唤醒：唤醒词至少一个且不超过 32 字，阈值 0.001–1，两个等待窗口 0–600000 毫秒。',
+
   uninstallCmd: 'dsh plugin --profile {profile} remove dsh-pet',
 };
 

@@ -59,6 +59,8 @@ export const GLOBAL_DEFAULT_KEYS = [
   'voiceWhisperEnabled',
   'voiceTodoEnabled',
   'voiceNotifyEnabled',
+  // TTS 失败时用系统语音兜底（全局布尔；macOS 走 say，其它平台退 speechSynthesis）
+  'voiceFallbackEnabled',
   'speechProvider',
   'balanceProvider',
   'whisperImageEnabled',
@@ -70,6 +72,14 @@ export const GLOBAL_DEFAULT_KEYS = [
   'whisperModel',
   'chatModel',
   'eventsRefreshSec',
+  // 语音唤醒（全局默认）：叫名字就开对话，设置页「语音唤醒」卡写的就是这组
+  'wakeEnabled',
+  'wakeWords',
+  'wakeAckText',
+  'wakeListenTimeoutMs',
+  'wakeFollowUpMs',
+  'wakeThreshold',
+  'wakeDebug',
 ] as const;
 
 /** 已告警过的 文件:字段（进程内去重：同一问题只告警一次，避免每请求刷屏；重启重置） */

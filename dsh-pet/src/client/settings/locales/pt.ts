@@ -167,7 +167,7 @@ export const pt: Record<Key, string> = {
     'Mostra um ícone na área de notificação (barra de menus no macOS) quando o modo desktop inicia. Ele lista todos os pets da configuração e alterna a exibição de cada um — inclusive os que estão fora do desktop agora e não têm janela para clicar com o botão direito. Sem ele, para trazer um pet de volta ao desktop é preciso abrir o navegador (a página de configuração, ou clicar com o botão direito no pet na web). O Windows já esconde ícones de terceiros na gaveta "ícones ocultos". Só afeta o modo desktop.',
   voiceTitle: 'Voz',
   voiceHint:
-    'Quatro interruptores e uma voz: cada tipo de fala tem o próprio interruptor e nenhum depende de outro. Tudo desligado por padrão; gravado na configuração do usuário ao "Salvar" (nunca na hora).',
+    'Cinco interruptores e uma voz: cada tipo de fala tem o próprio interruptor e há um fallback se a síntese falhar. Os quatro primeiros ficam desligados por padrão e o fallback ligado; gravado ao "Salvar".',
   voiceEnabled: 'Falar sussurros manuais',
   voiceEnabledHint:
     'Fala os sussurros disparados pelo menu de contexto ou por um comando de barra, e também as respostas da conversa. O botão de alto-falante do painel de conversa fala uma única frase assim que você o aperta. Só decide se sai som: balões, memória da conversa e pop-ups de notificação do sistema não mudam; falha na síntese só gera log e nunca interrompe a conversa.',
@@ -352,5 +352,29 @@ export const pt: Record<Key, string> = {
   'motion.turn': 'Giro',
   'motion.move': 'Movimento',
   'motion.action': 'Ação aleatória',
+  wakeTitle: 'Palavra de ativação',
+  wakeHint:
+    'No modo desktop o assistente mantém o microfone aberto, escuta o nome, abre o chat e envia a próxima frase automaticamente. A versão web não escuta sempre; desligado, o microfone nunca é aberto. Salvo com o resto.',
+  wakeEnabled: 'Palavra de ativação',
+  wakeEnabledHint:
+    'O assistente desktop mantém o microfone aberto com corte local de silêncio e só reconhece após a palavra de ativação. Desligado = microfone nunca inicia. Somente desktop.',
+  wakeDebug: 'Log de reconhecimento',
+  wakeDebugHint: 'Grava cada frase reconhecida em logs.txt para diagnóstico; deixe desligado no dia a dia.',
+  wakeWordsLabel: 'Palavras de ativação',
+  wakeWordsHint: 'Separe por vírgulas; se qualquer uma aparecer na transcrição, o pet acorda. Inclua homófonos comuns.',
+  wakeAckLabel: 'Resposta ao acordar',
+  wakeAckHint: 'Dita logo após acordar; sem voz, apenas um balão aparece. Vazio = sem resposta.',
+  wakeListenTimeoutLabel: 'Espera de fala (ms)',
+  wakeListenTimeoutHint: 'Quanto esperar a pergunta após acordar; ao expirar, o chat vazio é fechado.',
+  wakeFollowUpLabel: 'Espera de continuação (ms)',
+  wakeFollowUpHint: 'Quanto continuar ouvindo após uma resposta; 0 = chamar o nome todas as vezes.',
+  wakeThresholdLabel: 'Limiar de silêncio',
+  wakeThresholdHint: 'Limiar de energia local (0,001–1): aumente em locais barulhentos, diminua com microfone fraco.',
+  voiceFallbackEnabled: 'Fallback de TTS',
+  voiceFallbackEnabledHint:
+    'Se a síntese falhar (ex. limite do Edge), fala a voz do sistema: say no macOS, voz do navegador nos demais. Afeta só o som, não cache nem balões. Ativado por padrão.',
+  invalidWake:
+    'Verifique a ativação por voz: ao menos uma palavra (≤32 caracteres), limiar 0,001–1 e ambas as esperas 0–600000 ms.',
+
   uninstallCmd: 'dsh plugin --profile {profile} remove dsh-pet',
 };

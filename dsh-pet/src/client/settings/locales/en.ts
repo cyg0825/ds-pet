@@ -166,7 +166,7 @@ export const en: Record<Key, string> = {
     'Shows a tray icon (notification area on Windows, menu bar on macOS) once desktop mode is running. It lists every pet in the config and toggles each one between desktop and web/none — including pets that are currently off the desktop and therefore have no window to right-click. With it off, bringing a pet back to the desktop requires opening the browser (the settings page, or right-clicking a web pet there). Windows already folds third-party icons into the "hidden icons" overflow. Desktop mode only.',
   voiceTitle: 'Voice',
   voiceHint:
-    'Four switches plus a voice: each kind of speech has its own switch and none of them depends on another. All off by default; written to the user config on "Save" (never written immediately).',
+    'Five switches plus a voice: each kind of speech has its own switch, plus a fallback when synthesis fails. The first four are off by default, the fallback is on; written to the user config on "Save" (never written immediately).',
   voiceEnabled: 'Speak manual whispers',
   voiceEnabledHint:
     'Speaks whispers triggered from the context menu or a slash command, plus chat replies. The speaker button in the chat panel speaks a single line whenever you press it. It only affects whether sound is produced — bubbles, chat memory and system notification pop-ups are untouched; a failed synthesis is logged and never interrupts the conversation.',
@@ -350,5 +350,30 @@ export const en: Record<Key, string> = {
   'motion.turn': 'Turn',
   'motion.move': 'Move',
   'motion.action': 'Random action',
+  wakeTitle: 'Voice wake word',
+  wakeHint:
+    'In desktop mode the helper keeps the microphone open, listens for your pet’s name, opens the chat and sends the next sentence automatically. The web version has no always-on listener; turning this off never touches the microphone. Saved with the rest of the config.',
+  wakeEnabled: 'Voice wake word',
+  wakeEnabledHint:
+    'Keeps a local silence-gated microphone open in the desktop helper; audio is recognized only after a wake word matches. Off = the microphone is never started. Desktop mode only.',
+  wakeDebug: 'Recognition log',
+  wakeDebugHint: 'Write every recognized sentence to logs.txt for troubleshooting; keep it off for daily use.',
+  wakeWordsLabel: 'Wake words',
+  wakeWordsHint:
+    'Separate with commas; any one appearing in the transcript wakes the pet. Add common homophones as needed.',
+  wakeAckLabel: 'Wake reply',
+  wakeAckHint: 'Said right after waking; without voice output it only shows a bubble. Empty = no reply.',
+  wakeListenTimeoutLabel: 'Listen window (ms)',
+  wakeListenTimeoutHint: 'How long to wait for the question after waking; on timeout the empty chat is closed.',
+  wakeFollowUpLabel: 'Follow-up window (ms)',
+  wakeFollowUpHint: 'How long to keep listening for a follow-up after a reply; 0 = say the name every time.',
+  wakeThresholdLabel: 'Silence threshold',
+  wakeThresholdHint: 'Local energy threshold (0.001–1): raise it in noisy places, lower it for a quiet microphone.',
+  voiceFallbackEnabled: 'TTS fallback',
+  voiceFallbackEnabledHint:
+    'If speech synthesis fails (e.g. Edge rate limit), speak through the system voice: say on macOS, browser speech elsewhere. Only affects sound, not cache or bubbles. On by default.',
+  invalidWake:
+    'Check voice wake settings: at least one wake word (≤32 chars each), threshold 0.001–1, and both windows 0–600000 ms.',
+
   uninstallCmd: 'dsh plugin --profile {profile} remove dsh-pet',
 };

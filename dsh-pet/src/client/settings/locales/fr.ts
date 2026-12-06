@@ -168,7 +168,7 @@ export const fr: Record<Key, string> = {
     "Affiche une icône dans la zone de notification (barre de menus sur macOS) dès que le mode bureau démarre. Elle liste tous les compagnons de la configuration et permet de basculer chacun entre bureau et web / aucun — y compris ceux qui ne sont pas sur le bureau et n'ont donc aucune fenêtre à cliquer droit. Une fois désactivée, ramener un compagnon sur le bureau exige d'ouvrir le navigateur (la page de configuration, ou un clic droit sur le compagnon web). Windows range déjà ces icônes dans le panneau « icônes masquées ». Mode bureau uniquement.",
   voiceTitle: 'Synthèse vocale',
   voiceHint:
-    "Quatre interrupteurs et une voix : chaque type de parole a son propre interrupteur, aucun ne dépend d'un autre. Tout est désactivé par défaut et écrit dans la configuration utilisateur lors de l'enregistrement (jamais immédiatement).",
+    'Cinq interrupteurs et une voix : chaque type de parole a son propre interrupteur, plus un repli en cas d’échec de la synthèse. Les quatre premiers sont désactivés par défaut, le repli activé ; écrit lors de l’enregistrement.',
   voiceEnabled: 'Lire les murmures manuels',
   voiceEnabledHint:
     "Lit les murmures déclenchés par le clic droit ou une commande slash, ainsi que les réponses de discussion. Le bouton haut-parleur du panneau de discussion lit une seule réplique dès que vous appuyez. Cela ne décide que du son émis : bulles, mémoire de discussion et pop-ups de notification système restent intacts ; un échec de synthèse est seulement journalisé et n'interrompt jamais la conversation.",
@@ -358,5 +358,30 @@ export const fr: Record<Key, string> = {
   'motion.turn': 'Rotation',
   'motion.move': 'Déplacement',
   'motion.action': 'Action aléatoire',
+  wakeTitle: 'Mot d’activation vocal',
+  wakeHint:
+    'En mode bureau, l’assistant garde le micro ouvert, écoute le nom, ouvre le chat et envoie la phrase suivante automatiquement. La version web n’écoute pas en permanence ; désactivé, le micro n’est jamais ouvert. Enregistré avec le reste.',
+  wakeEnabled: 'Mot d’activation vocal',
+  wakeEnabledHint:
+    'L’assistant bureau garde le micro ouvert avec coupure locale du silence et ne reconnaît qu’après le mot d’activation. Désactivé = micro jamais démarré. Mode bureau uniquement.',
+  wakeDebug: 'Journal de reconnaissance',
+  wakeDebugHint: 'Écrit chaque phrase reconnue dans logs.txt pour le diagnostic ; à laisser désactivé au quotidien.',
+  wakeWordsLabel: 'Mots d’activation',
+  wakeWordsHint:
+    'Séparés par des virgules ; si l’un apparaît dans la transcription, le pet se réveille. Ajoutez les homophones courants.',
+  wakeAckLabel: 'Réponse au réveil',
+  wakeAckHint: 'Dite juste après le réveil ; sans voix, seule une bulle s’affiche. Vide = pas de réponse.',
+  wakeListenTimeoutLabel: 'Attente de parole (ms)',
+  wakeListenTimeoutHint: 'Temps d’attente de la question après le réveil ; à l’expiration, le chat vide se ferme.',
+  wakeFollowUpLabel: 'Attente de suivi (ms)',
+  wakeFollowUpHint: 'Temps d’écoute après une réponse ; 0 = redire le nom à chaque fois.',
+  wakeThresholdLabel: 'Seuil de silence',
+  wakeThresholdHint: 'Seuil d’énergie local (0,001–1) : augmentez-le dans le bruit, baissez-le si le micro est faible.',
+  voiceFallbackEnabled: 'Repli TTS',
+  voiceFallbackEnabledHint:
+    'Si la synthèse échoue (ex. limite Edge), la voix système parle : say sur macOS, voix du navigateur ailleurs. N’affecte que le son, pas le cache ni les bulles. Activé par défaut.',
+  invalidWake:
+    'Vérifiez l’activation vocale : au moins un mot (≤32 caractères), seuil 0,001–1 et les deux attentes 0–600000 ms.',
+
   uninstallCmd: 'dsh plugin --profile {profile} remove dsh-pet',
 };

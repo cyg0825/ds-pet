@@ -383,6 +383,23 @@ function applySayLeaf(petId, leaf) {
     // 必须留在按 petId 过滤的循环里：每个窗口都收到全部叶子（全局计数器唤醒所有窗口），
     // 放到循环外会让没装这只宠物的窗口跟着一起念，N 只桌面宠物就是 N 份语音。
     S.playSayVoice(said);
+    // 没点名 voiceTo 的说话叶子（睡觉/醒来的台词、梦话、睡着时的拒绝台词）默认只弹气泡；
+    // 说话总开关打开时补念一次——用户眼里它们和碎碎念、对话回复一样都是宠物说的话。
+    // 只认宿主睡觉链路那种「纯 text + anim:false」的形状：/broadcast 会显式带 duration/配图，
+    // 它的 speak 开关归调用方，不能在这里被强行出声。
+    if (
+      !said.voiceTo &&
+      said.text &&
+      said.anim === false &&
+      said.duration === undefined &&
+      said.image === undefined &&
+      said.url === undefined &&
+      config &&
+      config.voiceEnabled === true &&
+      typeof S.speakNotice === 'function'
+    ) {
+      S.speakNotice(said.text);
+    }
   }
 }
 

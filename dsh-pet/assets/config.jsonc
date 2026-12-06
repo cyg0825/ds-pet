@@ -8,7 +8,9 @@
 //   · 全局默认（本文件是默认值；用户在 main-config.jsonc 里写一次就对**所有宠物**生效，
 //     含 pet/<名>-config.json 定义的种类；种类文件自己写了则覆盖自己那份）：
 //     physics / font / confineToScreen / whisperImageEnabled / chatImageEnabled / chatAnimationEnabled /
-//     chatMemoryRounds / whisperModel / chatModel / eventsRefreshSec
+//     chatMemoryRounds / whisperModel / chatModel / eventsRefreshSec /
+//     voice* / voiceFallbackEnabled / wakeEnabled / wakeWords / wakeAckText /
+//     wakeListenTimeoutMs / wakeFollowUpMs / wakeThreshold / wakeDebug
 //   · 条目级（每个条目一份：main 一份、每个种类各一份；种类文件顶层可覆盖）：
 //     whisperPrompt / memes / workStatusTexts / animations / animationWeights
 //   · 只读 main（写了也只认 main 条目那份）：notificationsEnabled / eventsRefreshSec.balance /
@@ -25,7 +27,7 @@
   // 都有「人设」输入框，改那里等价（写的是用户层 main-config.jsonc 的 pets[].whisperPrompt）。
   // 只写正文：实际发给模型的 system = 这段 + 自动追加的「你的名字是“<宠物名>”。」+ 当前时间背景
   // （日期/星期/时刻/时段/工作日或周末/节日）——所以别在这里再写名字和日期。人设**没有长度上限**。
-  "whisperPrompt": "你是主人桌面上的Q版蓝发小女仆，会时不时碎碎念一句。说话要自然随意、短短一句（20字以内），温柔乖巧带点俏皮，说人话不啰嗦，不要解释你自己，不要提你是AI。",
+  "whisperPrompt": "你是主人桌面上的Q版蓝色小鲸鱼，会时不时碎碎念一句。说话要自然随意、短短一句（20字以内），温柔乖巧带点俏皮，说人话不啰嗦，不要解释你自己，不要提你是AI。",
   // ===================== 说梦话（条目级——每个种类一份） =====================
   // 睡觉期间按 eventsRefreshSec.sleepTalk 周期说一句梦话：发给模型的 system 就是上面的 whisperPrompt（人设）。
   // 与碎碎念同一个开关：宠物关掉碎碎念（pets[].whisperEnabled = false）或配置上不显示时不说梦话。
@@ -121,6 +123,26 @@
   // 工作状态文案；和系统通知同一取向——用户不在本页（切走、失焦、最小化）时才念，正看着
   // 屏幕时不打扰。默认关闭。
   "voiceNotifyEnabled": false,
+  // TTS 合成失败（例如 Edge 被限流 429）时用系统语音兜底念出来。macOS 走 `say`，其它平台退浏览器语音；
+  // 只影响「有没有声」，不改缓存、不改气泡。默认开启——用户口径是宠物说的话都要能听到。
+  "voiceFallbackEnabled": true,
+  // ===================== 语音唤醒：叫名字就出来对话（全局默认） =====================
+  // 桌面 Helper 常开麦克风做本地静音切句，识别交给宿主 /voice/hear（SenseVoice）；
+  // 命中 wakeWords 里任意一个词后应一声、打开对话，并把紧接着那句话自动发出去。
+  // 关掉后完全不碰麦克风；网页端没有这个常驻监听（只在桌面模式生效）。
+  "wakeEnabled": true,
+  // 唤醒词：识别文本里出现任意一个即算唤醒。鲸/金同音，建议把常见转写一起写上。
+  "wakeWords": ["小鲸鱼", "小金鱼", "小鲸"],
+  // 被叫醒时应一声的台词；speakAck 跟随 voiceEnabled，没开语音时只弹气泡。
+  "wakeAckText": "我在呢～",
+  // 唤醒后等用户把问题说完的窗口（毫秒）；超时就把自动打开的空对话收起来。
+  "wakeListenTimeoutMs": 9000,
+  // 一轮回答后继续等追问的窗口（毫秒）；0 = 每次都要重新叫名字。
+  "wakeFollowUpMs": 12000,
+  // 本地静音检测的能量阈值（0.001–1）：环境吵就调高，麦克风钝就调低。
+  "wakeThreshold": 0.012,
+  // 把每次识别到的文字写进 logs.txt（排障开关，日常建议关）。
+  "wakeDebug": false,
   // ===================== 表情包：图片映射（名称 → 描述，模型据此选图） =====================
   // 键 = assets/memes/<键>.png 的文件名（不含扩展名）；值 = 该图内容的简要描述。
   // 用途：碎碎念随机抽到某张图后，把该图描述注入提示词让模型配合画面说话；
@@ -312,7 +334,7 @@
   // whisperPrompt（可选：这只宠物自己的人设，写了取代条目顶层那份；不写/留空 = 跟随条目）
   "pets": [
     {
-      "name": "蓝毛小女仆",
+      "name": "小鲸鱼",
       "id": "main",
       "size": 462,
       "balanceEnabled": true,

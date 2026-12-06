@@ -56,6 +56,9 @@ async function loadConfig() {
     voiceName: (merged && merged.main && merged.main.voiceName) || '',
     // 音量只在播放入口用，缺省由共享层按最大音量处理，这里不兜 1
     voiceVolume: merged && merged.main ? merged.main.voiceVolume : undefined,
+    // 说话总开关：宿主已按它决定叶子带不带 voiceTo；这里补一份给「没点名 voiceTo 的本地台词」用
+    // （睡觉台词、梦话、睡着时的拒绝台词），那些默认只弹气泡，打开总开关就一起念出来
+    voiceEnabled: (merged && merged.main && merged.main.voiceEnabled) === true,
     // 唤窗口用的协议名（全局一份，只读 main 条目）：点「打开软件」/ 工作气泡时随 IPC 交给主进程。
     // 缺键传空串，由主进程按空值回落成打开站点——这里不复制默认协议名。
     revealScheme: (merged && merged.main && merged.main.revealScheme) || '',

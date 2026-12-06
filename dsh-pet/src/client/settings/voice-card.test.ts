@@ -43,6 +43,7 @@ const DEFAULTS: VoiceCardDefaults = {
   whisperEnabled: true,
   todoEnabled: false,
   notifyEnabled: true,
+  fallbackEnabled: true,
   speechProvider: 'edge',
 };
 
@@ -57,6 +58,7 @@ function props(over: Partial<VoiceCardProps> = {}): VoiceCardProps {
     whisperEnabled: false,
     todoEnabled: false,
     notifyEnabled: false,
+    fallbackEnabled: false,
     speechProvider: '',
     onToggle: () => {},
     onVoiceChange: () => {},
@@ -64,6 +66,7 @@ function props(over: Partial<VoiceCardProps> = {}): VoiceCardProps {
     onWhisperToggle: () => {},
     onTodoToggle: () => {},
     onNotifyToggle: () => {},
+    onFallbackToggle: () => {},
     speechProviders: [],
     onSpeechProviderChange: () => {},
     defaults: DEFAULTS,
@@ -73,7 +76,7 @@ function props(over: Partial<VoiceCardProps> = {}): VoiceCardProps {
 }
 
 describe('VoiceCard —— 恢复默认', () => {
-  test('点击回传七项默认值', () => {
+  test('点击回传八项默认值', () => {
     const seen: unknown[] = [];
     const tree = VoiceCard(props({ onReset: (next: unknown) => seen.push(next) }));
     (resetButton(tree).props.onClick as () => void)();

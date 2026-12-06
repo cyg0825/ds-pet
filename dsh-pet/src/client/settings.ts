@@ -54,12 +54,28 @@ import { usePetList } from './settings/use-pet-list.ts';
 import { useRemoteData } from './settings/use-remote-data.ts';
 import { makeUiKit } from './settings/ui.ts';
 import { makeVoiceCard, type VoiceCardDefaults, type VoiceOption } from './settings/voice-card.ts';
+import { makeWakeCard, type WakeValues } from './settings/wake-card.ts';
 import { DEFAULT_WEIGHTS } from '../shared/weights.ts';
 
 // 字典与桥的真源都在 settings/ 里：宿主的 locale 注册、容器与测试夹具都经这里取，不各自深路径引用。
 export { dicts, NS } from './settings/locales/index.ts';
 export type { Key } from './settings/locales/index.ts';
 export { petBridge };
+
+/**
+ * 把唤醒词输入框里的文本拆成数组：逗号（中英文）、顿号、分号与换行都算分隔符。
+ *
+ * 保存前拆、读取时合（`join(', ')`），用户看到的是同一份文本，不额外记「原文」状态。
+ *
+ * @param text - 输入框当前文本。
+ * @returns 去掉空项与首尾空白的唤醒词；可能为空数组，交给表单校验拦下。
+ */
+function splitWakeWords(text: string): string[] {
+  return text
+    .split(/[,，、;；\n]/)
+    .map((word) => word.trim())
+    .filter((word) => word !== '');
+}
 
 /**
  * 制造「桌宠配置」设置页组件。
@@ -93,6 +109,7 @@ export function makePetConfigSection(
   const MemoryCard = makeMemoryCard(rt);
   const BalanceCard = makeBalanceCard(rt);
   const VoiceCard = makeVoiceCard(rt, VoicePicker);
+  const WakeCard = makeWakeCard(rt);
   const FontCard = makeFontCard(rt);
   const ModelCard = makeModelCard(rt, ModelPicker);
   const PhysicsCard = makePhysicsCard(rt);
@@ -242,6 +259,19 @@ export function makePetConfigSection(
     const [voiceWhisperEnabled, setVoiceWhisperEnabled] = useState(false);
     const [voiceTodoEnabled, setVoiceTodoEnabled] = useState(false);
     const [voiceNotifyEnabled, setVoiceNotifyEnabled] = useState(false);
+    // TTS 合成失败时的系统语音兜底：默认开，与内置配置一致；加载后由成品值覆盖。
+    const [voiceFallbackEnabled, setVoiceFallbackEnabled] = useState(true);
+    // 语音唤醒（全局默认，仅桌面模式）：一个对象承载七个字段，卡片按字段打补丁。
+    // 初值取内置默认；加载后由成品值覆盖，改完随「保存」整包写入。
+    const [wake, setWake] = useState<WakeValues>({
+      enabled: true,
+      words: '小鲸鱼, 小金鱼, 小鲸',
+      ackText: '我在呢～',
+      listenTimeoutMs: 9000,
+      followUpMs: 12000,
+      threshold: 0.012,
+      debug: false,
+    });
     // 可选音色：来自宿主 /voice/voices，拉不到就留空——下拉只显示当前值，绝不硬编码音色 id。
     const [voiceOptions, setVoiceOptions] = useState<VoiceOption[]>([]);
     // 语音识别实现：请求没带 provider 时用它；空串表示「还没拿到成品值」，保存时该项不提交。
@@ -304,6 +334,26 @@ export function makePetConfigSection(
         if (patch.voiceWhisperEnabled !== undefined) setVoiceWhisperEnabled(patch.voiceWhisperEnabled);
         if (patch.voiceTodoEnabled !== undefined) setVoiceTodoEnabled(patch.voiceTodoEnabled);
         if (patch.voiceNotifyEnabled !== undefined) setVoiceNotifyEnabled(patch.voiceNotifyEnabled);
+        if (patch.voiceFallbackEnabled !== undefined) setVoiceFallbackEnabled(patch.voiceFallbackEnabled);
+        if (
+          patch.wakeEnabled !== undefined ||
+          patch.wakeWords !== undefined ||
+          patch.wakeAckText !== undefined ||
+          patch.wakeListenTimeoutMs !== undefined ||
+          patch.wakeFollowUpMs !== undefined ||
+          patch.wakeThreshold !== undefined ||
+          patch.wakeDebug !== undefined
+        ) {
+          setWake((current) => ({
+            enabled: patch.wakeEnabled ?? current.enabled,
+            words: patch.wakeWords === undefined ? current.words : patch.wakeWords.join(', '),
+            ackText: patch.wakeAckText ?? current.ackText,
+            listenTimeoutMs: patch.wakeListenTimeoutMs ?? current.listenTimeoutMs,
+            followUpMs: patch.wakeFollowUpMs ?? current.followUpMs,
+            threshold: patch.wakeThreshold ?? current.threshold,
+            debug: patch.wakeDebug ?? current.debug,
+          }));
+        }
         if (patch.speechProvider !== undefined) setSpeechProvider(patch.speechProvider);
         if (patch.balanceProvider !== undefined) setBalanceProvider(patch.balanceProvider);
         if (patch.memory !== undefined) setMemory(patch.memory);
@@ -438,6 +488,14 @@ export function makePetConfigSection(
         voiceWhisperEnabled,
         voiceTodoEnabled,
         voiceNotifyEnabled,
+        voiceFallbackEnabled,
+        wakeEnabled: wake.enabled,
+        wakeWords: splitWakeWords(wake.words),
+        wakeAckText: wake.ackText.trim(),
+        wakeListenTimeoutMs: wake.listenTimeoutMs,
+        wakeFollowUpMs: wake.followUpMs,
+        wakeThreshold: wake.threshold,
+        wakeDebug: wake.debug,
         // 空串 = 还没加载到成品值：不提交，免得用一个本地猜的识别实现覆盖配置
         ...(speechProvider === '' ? {} : { speechProvider }),
         // 余额服务商与上面两项不同：空串是有效值（= 跟随当前对话服务商），必须照常提交
@@ -514,6 +572,7 @@ export function makePetConfigSection(
           setVoiceWhisperEnabled(next.whisperEnabled);
           setVoiceTodoEnabled(next.todoEnabled);
           setVoiceNotifyEnabled(next.notifyEnabled);
+          setVoiceFallbackEnabled(next.fallbackEnabled);
           setSpeechProvider(next.speechProvider);
         },
         {
@@ -523,9 +582,23 @@ export function makePetConfigSection(
           voiceWhisperEnabled: next.whisperEnabled,
           voiceTodoEnabled: next.todoEnabled,
           voiceNotifyEnabled: next.notifyEnabled,
+          voiceFallbackEnabled: next.fallbackEnabled,
           speechProvider: next.speechProvider,
         },
       );
+    };
+
+    // 语音唤醒卡：七个字段一一摊开写回。
+    const resetWake = (next: WakeValues): void => {
+      resetCard(() => setWake(next), {
+        wakeEnabled: next.enabled,
+        wakeWords: splitWakeWords(next.words),
+        wakeAckText: next.ackText.trim(),
+        wakeListenTimeoutMs: next.listenTimeoutMs,
+        wakeFollowUpMs: next.followUpMs,
+        wakeThreshold: next.threshold,
+        wakeDebug: next.debug,
+      });
     };
 
     // 外观与字体卡
@@ -613,6 +686,7 @@ export function makePetConfigSection(
             whisperEnabled: defaults.voiceWhisperEnabled ?? voiceWhisperEnabled,
             todoEnabled: defaults.voiceTodoEnabled ?? voiceTodoEnabled,
             notifyEnabled: defaults.voiceNotifyEnabled ?? voiceNotifyEnabled,
+            fallbackEnabled: defaults.voiceFallbackEnabled ?? voiceFallbackEnabled,
             speechProvider: defaults.speechProvider ?? speechProvider,
           };
     const defaultsModel: ModelCardDefaults | null =
@@ -628,6 +702,19 @@ export function makePetConfigSection(
               chatImageEnabled: defaults.chatImageEnabled ?? chatFlags.chatImageEnabled,
               chatAnimationEnabled: defaults.chatAnimationEnabled ?? chatFlags.chatAnimationEnabled,
             },
+          };
+
+    const defaultsWake: WakeValues | null =
+      defaults === null
+        ? null
+        : {
+            enabled: defaults.wakeEnabled ?? wake.enabled,
+            words: defaults.wakeWords === undefined ? wake.words : defaults.wakeWords.join(', '),
+            ackText: defaults.wakeAckText ?? wake.ackText,
+            listenTimeoutMs: defaults.wakeListenTimeoutMs ?? wake.listenTimeoutMs,
+            followUpMs: defaults.wakeFollowUpMs ?? wake.followUpMs,
+            threshold: defaults.wakeThreshold ?? wake.threshold,
+            debug: defaults.wakeDebug ?? wake.debug,
           };
 
     // 卡片顺序即阅读顺序：先编辑宠物，再改全局默认，最后是落盘位置与弹窗。
@@ -679,6 +766,7 @@ export function makePetConfigSection(
           whisperEnabled: voiceWhisperEnabled,
           todoEnabled: voiceTodoEnabled,
           notifyEnabled: voiceNotifyEnabled,
+          fallbackEnabled: voiceFallbackEnabled,
           speechProvider,
           speechProviders,
           onSpeechProviderChange: setSpeechProvider,
@@ -688,8 +776,16 @@ export function makePetConfigSection(
           onWhisperToggle: setVoiceWhisperEnabled,
           onTodoToggle: setVoiceTodoEnabled,
           onNotifyToggle: setVoiceNotifyEnabled,
+          onFallbackToggle: setVoiceFallbackEnabled,
           defaults: defaultsVoice,
           onReset: resetVoice,
+        }),
+        h(WakeCard, {
+          busy,
+          values: wake,
+          onChange: (patch: Partial<WakeValues>) => setWake((current) => ({ ...current, ...patch })),
+          defaults: defaultsWake,
+          onReset: resetWake,
         }),
         h(FontCard, { busy, font, onChange: patchFont, defaults: defaults?.font ?? null, onReset: resetFont }),
         h(ModelCard, {

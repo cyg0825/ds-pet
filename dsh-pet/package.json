@@ -14,16 +14,17 @@
     "cordis",
     "react"
   ],
-  "homepage": "https://github.com/PC2005-cloud/dsh-pet#readme",
+  "homepage": "https://github.com/cyg0825/dsh-pet#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/PC2005-cloud/dsh-pet.git"
+    "url": "git+https://github.com/cyg0825/dsh-pet.git"
   },
   "bugs": {
-    "url": "https://github.com/PC2005-cloud/dsh-pet/issues"
+    "url": "https://github.com/cyg0825/dsh-pet/issues"
   },
   "_comment": [
     "=============== dsh-pet 包清单说明 ===============",
+    "fork: 本仓库是 PC2005-cloud/dsh-pet 的定制 fork（维护者 cyg0825），上游地址 https://github.com/PC2005-cloud/dsh-pet；代码 MIT，素材 CC BY-NC-SA 4.0 非商业",
     "type: module —— 本包是 ESM",
     "main: lib/index.js —— 宿主半侧入口（Cordis 插件：name/inject/apply）",
     "icon —— 插件图标（DSH 插件管理页显示）：相对 package.json 的图片路径，只认 svg/png/jpg/jpeg/webp，≤256 KiB，realpath 后必须留在包目录内；读取方是 dsh-app-boot 的 iconOf，会内联成 base64 data URL 塞进 meta.icon",

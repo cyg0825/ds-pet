@@ -74,6 +74,18 @@ function pickGlobals(main) {
     // 与 voiceTodo/voiceWhisper 的 !== false 写法不同：本项默认关，字段缺失时不能显示成已勾选，
     // 否则设置页显示「开」而播放端拿到 undefined 当成「关」，两边打架。
     voiceNotifyEnabled: source.voiceNotifyEnabled === true,
+    // TTS 失败兜底：默认开，字段缺失时保持与内置配置一致
+    voiceFallbackEnabled: source.voiceFallbackEnabled !== false,
+    // 语音唤醒：默认与内置配置一致；唤醒词只收非空字符串，读坏时回落内置三词
+    wakeEnabled: source.wakeEnabled !== false,
+    wakeWords: Array.isArray(source.wakeWords)
+      ? source.wakeWords.filter((word) => typeof word === 'string' && word.trim()).map((word) => word.trim())
+      : ['小鲸鱼', '小金鱼', '小鲸'],
+    wakeAckText: typeof source.wakeAckText === 'string' ? source.wakeAckText : '我在呢～',
+    wakeListenTimeoutMs: Number.isFinite(Number(source.wakeListenTimeoutMs)) ? Number(source.wakeListenTimeoutMs) : 9000,
+    wakeFollowUpMs: Number.isFinite(Number(source.wakeFollowUpMs)) ? Number(source.wakeFollowUpMs) : 12000,
+    wakeThreshold: Number.isFinite(Number(source.wakeThreshold)) ? Number(source.wakeThreshold) : 0.012,
+    wakeDebug: source.wakeDebug === true,
     physics: Object.assign({}, FALLBACK_PHYSICS, source.physics || {}),
     font: Object.assign({}, FALLBACK_FONT, source.font || {}),
     chatMemoryRounds: Number.isFinite(Number(source.chatMemoryRounds)) ? Number(source.chatMemoryRounds) : 0,
@@ -161,6 +173,14 @@ function petsBody() {
     voiceWhisperEnabled: state.globals.voiceWhisperEnabled,
     voiceTodoEnabled: state.globals.voiceTodoEnabled,
     voiceNotifyEnabled: state.globals.voiceNotifyEnabled,
+    voiceFallbackEnabled: state.globals.voiceFallbackEnabled,
+    wakeEnabled: state.globals.wakeEnabled,
+    wakeWords: state.globals.wakeWords,
+    wakeAckText: state.globals.wakeAckText,
+    wakeListenTimeoutMs: state.globals.wakeListenTimeoutMs,
+    wakeFollowUpMs: state.globals.wakeFollowUpMs,
+    wakeThreshold: state.globals.wakeThreshold,
+    wakeDebug: state.globals.wakeDebug,
     // 空串 = 还没读到成品值：不提交，免得用一个本地猜的实现覆盖配置
     ...(state.globals.speechProvider ? { speechProvider: state.globals.speechProvider } : {}),
     // 余额服务商与语音识别不同：空串是有效值（= 跟随当前对话服务商），必须照常提交
@@ -182,6 +202,10 @@ async function savePets() {
   const saveBtn = byId('pet-save');
   if (state.entry === 'main' && currentPets().length === 0) {
     setStatus(status, '默认条目至少要保留一只宠物，否则宿主会拒绝保存。', 'error');
+    return;
+  }
+  if (state.entry === 'main' && (!state.globals.wakeWords || state.globals.wakeWords.length === 0)) {
+    setStatus(status, '语音唤醒至少需要一个唤醒词；不想用请在「语音唤醒」卡里关掉总开关。', 'error');
     return;
   }
   saveBtn.disabled = true;

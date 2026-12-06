@@ -79,6 +79,10 @@ export function createWriteFlow(deps: WriteFlowDeps): WriteFlow {
       chatMemory: fields.chatMemoryRounds,
       chatImageLimit: fields.chatImageLimit,
       font: fields.font,
+      wakeWords: fields.wakeWords,
+      wakeThreshold: fields.wakeThreshold,
+      wakeListenTimeoutMs: fields.wakeListenTimeoutMs,
+      wakeFollowUpMs: fields.wakeFollowUpMs,
     });
     if (invalid !== null) {
       setMsg({ kind: 'err', text: t(invalid) });

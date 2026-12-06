@@ -243,6 +243,34 @@ export function topFieldValid(key: string, value: unknown): boolean {
     case 'voiceNotifyEnabled':
       // 工作状态播报开关（全局布尔）：只决定完成 / 出错 / 等确认三档念不念，不影响系统通知弹窗
       return typeof value === 'boolean';
+    case 'voiceFallbackEnabled':
+      // TTS 失败时的系统语音兜底开关（全局布尔）：关掉就只在气泡上留静音图标
+      return typeof value === 'boolean';
+    case 'wakeEnabled':
+      // 语音唤醒总开关（全局布尔）：关掉后桌面 Helper 完全不碰麦克风
+      return typeof value === 'boolean';
+    case 'wakeWords': {
+      // 唤醒词（全局字符串数组）：非空、每项 trim 后非空；空数组会让功能永远不触发，按非法处理
+      if (!Array.isArray(value) || value.length === 0) return false;
+      return value.every((item) => typeof item === 'string' && item.trim() !== '' && item.length <= 32);
+    }
+    case 'wakeAckText':
+      // 唤醒后的应答台词：允许空串（= 只弹气泡不出声），限长防误写整段提示词
+      return typeof value === 'string' && value.length <= 120;
+    case 'wakeListenTimeoutMs':
+    case 'wakeFollowUpMs': {
+      // 等用户开口 / 等追问问话的窗口：有限、≥ 0；listen 允许 0 表示叫醒后不自动等
+      const n = Number(value);
+      return Number.isFinite(n) && n >= 0 && n <= 600000;
+    }
+    case 'wakeThreshold': {
+      // 静音检测能量阈值：0.001–1 的有限数；太大会听不见，太小会被底噪顶满
+      const n = Number(value);
+      return Number.isFinite(n) && n >= 0.001 && n <= 1;
+    }
+    case 'wakeDebug':
+      // 把每次识别结果写进 logs.txt（排障开关）
+      return typeof value === 'boolean';
     case 'speechProvider':
       // 识别实现 id；只验形态，存在性由 hear 解析时判——配置校验拿不到运行时注册表
       return typeof value === 'string' && value.trim().length > 0;

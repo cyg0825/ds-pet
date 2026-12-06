@@ -102,7 +102,13 @@ Object.assign(PetSprite.prototype, {
     if (this.sleeping && !this.frozen && !fromHost && !S.isSleepAllowedAction(leaf.action)) {
       const pool = Array.isArray(this.pet.sleepRefuseTexts) ? this.pet.sleepRefuseTexts : [];
       const text = pool[Math.floor(Math.random() * pool.length)];
-      if (text !== undefined) this.showWhisper(text, undefined, undefined, SLEEP_REFUSE_BUBBLE_MS, false);
+      if (text !== undefined) {
+        this.showWhisper(text, undefined, undefined, SLEEP_REFUSE_BUBBLE_MS, false);
+        // 与宿主写进 say 的拒绝台词同一口径：说话总开关打开时也念出来
+        if (typeof config !== 'undefined' && config && config.voiceEnabled === true && typeof S.speakNotice === 'function') {
+          S.speakNotice(text);
+        }
+      }
       return;
     }
     if (leaf.action === 'third-party') {

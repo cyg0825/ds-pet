@@ -201,6 +201,22 @@ function registerIpc({ ipcMain, petWindows, shell, openTarget, petRoute }) {
     });
   });
 
+  // 本地系统语音兜底：macOS 上用 say 念一句，Edge TTS 限流（429）时也不至于没声音。
+  ipcMain.on('pet:system-say', (_event, text) => {
+    const message = typeof text === 'string' ? text.trim().slice(0, 1000) : '';
+    if (!message || process.platform !== 'darwin') return;
+    const { execFile } = require('node:child_process');
+    execFile('/usr/bin/say', ['-v', 'Tingting', message], { timeout: 60000 }, (error) => {
+      if (error) process.stderr.write('[dsh-pet wake] system say failed: ' + error.message + '\n');
+    });
+  });
+
+  // 语音唤醒运行日志：渲染端 console 进不了宿主 logs.txt，走到 stderr 由宿主的 helper 管道收走。
+  ipcMain.on('pet:wake-log', (_event, message) => {
+    const text = typeof message === 'string' ? message : String(message);
+    process.stderr.write('[dsh-pet wake] ' + text + '\n');
+  });
+
   /**
    * 截一帧桌面：只取宠物所在那块屏，按物理像素请求缩略图，回一次 JPEG base64。
    * 不做流、不落盘；渲染端拿到后与上传图片走同一条预算编码。

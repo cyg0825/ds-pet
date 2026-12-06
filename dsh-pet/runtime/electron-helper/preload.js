@@ -8,6 +8,7 @@
  */
 const { contextBridge, ipcRenderer } = require('electron');
 
+
 contextBridge.exposeInMainWorld('petBridge', {
   // 宠物窗口逐帧跟随：x/y/width/height 是窗口内容区坐标（用于移动窗口），
   // boxX/boxY 是宠物包围盒左上角的工作区坐标——碰撞站场必须用包围盒，窗口坐标差半只宠物宽。
@@ -57,6 +58,17 @@ contextBridge.exposeInMainWorld('petBridge', {
   // 协议名由渲染端给（成品配置的 main.revealScheme）；主进程按宿主形态门控，只有桌面应用宿主才真发。
   focusDshHost(scheme) {
     ipcRenderer.send('pet:focus-host', { scheme });
+  },
+  // 本地系统语音兜底（macOS 的 say 命令）：Edge TTS 429 时仍能出声
+  systemSay(text) {
+    const value = typeof text === 'string' ? text : String(text);
+    if (!value) return false;
+    ipcRenderer.send('pet:system-say', value);
+    return true;
+  },
+  // 语音唤醒运行日志：渲染端 console 进不了宿主 logs.txt，经主进程 stderr 落盘，排障时能看见
+  wakeLog(message) {
+    ipcRenderer.send('pet:wake-log', String(message));
   },
   // 截一帧桌面（宠物所在那块屏）：一次性读取，不建流、不留存。
   // 返回 { mediaType, data, width, height, bytes } 或 null（取不到画面）。

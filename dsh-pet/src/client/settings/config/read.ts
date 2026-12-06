@@ -47,6 +47,22 @@ export interface MainConfigPatch {
   voiceTodoEnabled?: boolean;
   /** 工作状态播报开关；缺省表示这次响应里没有可信值。 */
   voiceNotifyEnabled?: boolean;
+  /** TTS 合成失败时用系统语音兜底；缺省表示这次响应里没有可信值。 */
+  voiceFallbackEnabled?: boolean;
+  /** 语音唤醒总开关；缺省表示这次响应里没有可信值。 */
+  wakeEnabled?: boolean;
+  /** 唤醒词列表；缺省或空数组表示这次响应里没有可信值。 */
+  wakeWords?: string[];
+  /** 被叫醒时的应答台词；缺省表示这次响应里没有可信值。 */
+  wakeAckText?: string;
+  /** 唤醒后的等待窗口（毫秒）。 */
+  wakeListenTimeoutMs?: number;
+  /** 一轮回答后的追问窗口（毫秒）。 */
+  wakeFollowUpMs?: number;
+  /** 本地静音检测的能量阈值（0.001–1）。 */
+  wakeThreshold?: number;
+  /** 识别结果写入日志的排障开关。 */
+  wakeDebug?: boolean;
   /** 语音识别实现 id；缺省表示这次响应里没有可信值。 */
   speechProvider?: string;
   /** 余额服务商 id；空串 = 跟随当前对话服务商，是有效值。缺省表示这次响应里没有可信值。 */
@@ -131,6 +147,24 @@ export function readMainConfig(merged: MergedConfig): MainConfigPatch | null {
   if (typeof main.voiceWhisperEnabled === 'boolean') patch.voiceWhisperEnabled = main.voiceWhisperEnabled;
   if (typeof main.voiceTodoEnabled === 'boolean') patch.voiceTodoEnabled = main.voiceTodoEnabled;
   if (typeof main.voiceNotifyEnabled === 'boolean') patch.voiceNotifyEnabled = main.voiceNotifyEnabled;
+  if (typeof main.voiceFallbackEnabled === 'boolean') patch.voiceFallbackEnabled = main.voiceFallbackEnabled;
+  if (typeof main.wakeEnabled === 'boolean') patch.wakeEnabled = main.wakeEnabled;
+  // 唤醒词只收非空字符串：写坏的项在设置页显示不出来，也就没法编辑，直接丢。
+  if (Array.isArray(main.wakeWords)) {
+    const words = main.wakeWords
+      .filter((item): item is string => typeof item === 'string')
+      .map((item) => item.trim())
+      .filter((item) => item !== '');
+    if (words.length > 0) patch.wakeWords = words;
+  }
+  if (typeof main.wakeAckText === 'string') patch.wakeAckText = main.wakeAckText;
+  const listenTimeout = nonNegative(main.wakeListenTimeoutMs);
+  if (listenTimeout !== undefined && listenTimeout <= 600000) patch.wakeListenTimeoutMs = listenTimeout;
+  const followUp = nonNegative(main.wakeFollowUpMs);
+  if (followUp !== undefined && followUp <= 600000) patch.wakeFollowUpMs = followUp;
+  const threshold = Number(main.wakeThreshold);
+  if (Number.isFinite(threshold) && threshold >= 0.001 && threshold <= 1) patch.wakeThreshold = threshold;
+  if (typeof main.wakeDebug === 'boolean') patch.wakeDebug = main.wakeDebug;
   if (typeof main.speechProvider === 'string') patch.speechProvider = main.speechProvider;
   if (typeof main.balanceProvider === 'string') patch.balanceProvider = main.balanceProvider;
   const memory = readMemory(main.memory);

@@ -170,7 +170,7 @@ export const es: Record<Key, string> = {
     'Muestra un icono en la bandeja (área de notificaciones en Windows, barra de menús en macOS) cuando el modo escritorio está activo. Lista todas las mascotas de la configuración y alterna cada una entre escritorio y web/ninguno, incluidas las que ahora no están en el escritorio y no tienen ventana donde hacer clic derecho. Con esto desactivado, para devolver una mascota al escritorio hay que abrir el navegador (la página de configuración o el clic derecho sobre la mascota web). Windows ya oculta los iconos de terceros en «iconos ocultos». Solo afecta al modo escritorio.',
   voiceTitle: 'Voz',
   voiceHint:
-    'Cuatro interruptores y una voz: cada tipo de locución tiene su propio interruptor y ninguno depende de otro. Todo desactivado por defecto; se escribe en la configuración del usuario al "Guardar" (nunca al instante).',
+    'Cinco interruptores y una voz: cada tipo de locución tiene su propio interruptor y hay un respaldo si falla la síntesis. Los cuatro primeros están apagados por defecto y el respaldo encendido; se guarda con «Guardar».',
   voiceEnabled: 'Locutar susurros manuales',
   voiceEnabledHint:
     'Locuta los susurros lanzados desde el menú contextual o un comando de barra, y también las respuestas del chat. El botón de altavoz del panel de chat locuta una sola frase en cuanto lo pulsas. Solo afecta a si se produce sonido: los globos, la memoria del chat y las notificaciones emergentes del sistema no cambian; un fallo de síntesis se registra y nunca interrumpe la conversación.',
@@ -357,5 +357,30 @@ export const es: Record<Key, string> = {
   'motion.turn': 'Giro',
   'motion.move': 'Movimiento',
   'motion.action': 'Acción aleatoria',
+  wakeTitle: 'Palabra de activación',
+  wakeHint:
+    'En modo escritorio el ayudante mantiene el micrófono abierto, escucha el nombre, abre el chat y envía la siguiente frase automáticamente. La versión web no escucha siempre; al desactivarlo nunca se toca el micrófono. Se guarda con el resto.',
+  wakeEnabled: 'Palabra de activación',
+  wakeEnabledHint:
+    'El ayudante de escritorio mantiene el micrófono abierto con corte local de silencio y solo reconoce tras la palabra clave. Apagado = nunca se inicia el micrófono. Solo escritorio.',
+  wakeDebug: 'Registro de reconocimiento',
+  wakeDebugHint: 'Escribe cada frase reconocida en logs.txt para diagnóstico; déjalo apagado en el uso diario.',
+  wakeWordsLabel: 'Palabras de activación',
+  wakeWordsHint:
+    'Sepáralas con comas; si aparece cualquiera en la transcripción se activa. Añade homófonos habituales.',
+  wakeAckLabel: 'Respuesta al despertar',
+  wakeAckHint: 'Se dice justo al activarse; sin voz solo muestra un globo. Vacío = sin respuesta.',
+  wakeListenTimeoutLabel: 'Espera de voz (ms)',
+  wakeListenTimeoutHint: 'Cuánto esperar la pregunta tras activarse; al agotarse se cierra el chat vacío.',
+  wakeFollowUpLabel: 'Espera de seguimiento (ms)',
+  wakeFollowUpHint: 'Cuánto seguir escuchando tras una respuesta; 0 = llamar por el nombre cada vez.',
+  wakeThresholdLabel: 'Umbral de silencio',
+  wakeThresholdHint: 'Umbral de energía local (0,001–1): súbelo con ruido y bájalo si el micrófono es flojo.',
+  voiceFallbackEnabled: 'Respaldo de TTS',
+  voiceFallbackEnabledHint:
+    'Si falla la síntesis (p. ej. límite de Edge), habla la voz del sistema: say en macOS, voz del navegador en otros. Solo afecta al sonido, no a caché ni globos. Activado por defecto.',
+  invalidWake:
+    'Revisa la activación por voz: al menos una palabra (≤32 caracteres), umbral 0,001–1 y ambas esperas 0–600000 ms.',
+
   uninstallCmd: 'dsh plugin --profile {profile} remove dsh-pet',
 };
