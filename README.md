@@ -5,7 +5,7 @@
 
 - **上游原作**：<https://github.com/PC2005-cloud/dsh-pet>
 - **本 fork**：<https://github.com/cyg0825/dsh-pet>
-- **npm 包名**：`@chencrystal/ds-pet`（与上游的 `dsh-pet` 并行，互不覆盖）
+- **npm 包名**：`dsh-pet-ds`（与上游的 `dsh-pet` 并行，互不覆盖）
 - **当前版本**：跟随上游 `0.4.12`
 
 由模型驱动的 DSH 桌面宠物，派生自 PC2005-cloud/dsh-pet（MIT）：透明置顶的伙伴，跟随你的 agent 会话在思考 / 工作 / 整理 / 等待 / 成功 / 出错之间换表情并挂状态气泡，也会碎碎念、陪你聊天、查余额、看天气、管待办；睡着时说梦话，醒来照旧赖着。台词由你自己的 API Key 经 DSH 模型生成，可用 edge TTS 朗读、按住话筒对话，桌面模式还能喊唤醒词开口。聊天记忆按宠物隔离、可配带几轮历史；余额、天气、待办、语音、工作状态逐只可调，右键「桌宠设置」直达设置页。数据与账本落在 `~/.dsh/dsh-pet/<petId>/`，HTTP 路由走 `/dsh-pet-7340` 并依托 DSH 宿主的访问控制（插件自身不另做 token 校验，独立模式另有令牌保护）。它使用与上游不同的 npm 包名，是与 dsh-pet 并行的另一只宠物，而不是替代品。
@@ -83,7 +83,7 @@
 
 ### 先说明装的是哪一份
 
-本 fork 以 **`@chencrystal/ds-pet`** 发布到 npm；在 DSH 插件管理里填 `@chencrystal/ds-pet` 装到的就是这份（含语音唤醒、兜底开关与完整设置页）。填 `dsh-pet` 装到的是 npm 上的上游包，两者并行、互不覆盖。也可以 clone 本仓库从源码安装。
+本 fork 以 **`dsh-pet-ds`** 发布到 npm；在 DSH 插件管理里填 `dsh-pet-ds` 装到的就是这份（含语音唤醒、兜底开关与完整设置页）。填 `dsh-pet` 装到的是 npm 上的上游包，两者并行、互不覆盖。也可以 clone 本仓库从源码安装。
 
 ### 从本 fork 源码安装
 

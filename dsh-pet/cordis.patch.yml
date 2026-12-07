@@ -20,8 +20,8 @@
 #
 # ============================================================================
 
-# id 是 layer stack 的短名（无 scope）；name 是带 scope 的 npm 包名，解析到 lib/index.js。
+# id 是 layer stack 的 key，name 是 npm 包名，解析到 lib/index.js。
 # id 行无任何行尾注释（上架预检按行抓值）。
 - insert:
-    - id: ds-pet
-      name: '@chencrystal/ds-pet'
+    - id: dsh-pet-ds
+      name: 'dsh-pet-ds'

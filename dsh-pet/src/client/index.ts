@@ -16,6 +16,6 @@ declare const window: {
 
 // 模块 id 用完整的 scoped 包名：DSH 的 /plugins/<package>/client.js 按 package name 定位客户端包。
 window.__ModuleLoader__.load({
-  id: '@chencrystal/ds-pet',
+  id: 'dsh-pet-ds',
   factory: makeFactory(),
 });
