@@ -109,7 +109,12 @@ Object.assign(PetSprite.prototype, {
       if (text !== undefined) {
         this.showWhisper(text, undefined, undefined, SLEEP_REFUSE_BUBBLE_MS, false);
         // 与宿主写进 say 的拒绝台词同一口径：说话总开关打开时也念出来
-        if (typeof config !== 'undefined' && config && config.voiceEnabled === true && typeof S.speakNotice === 'function') {
+        if (
+          typeof config !== 'undefined' &&
+          config &&
+          config.voiceEnabled === true &&
+          typeof S.speakNotice === 'function'
+        ) {
           S.speakNotice(text);
         }
       }

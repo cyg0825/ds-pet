@@ -15,6 +15,6 @@ declare const window: {
 };
 
 window.__ModuleLoader__.load({
-  id: 'dsh-pet',
+  id: 'ds-pet',
   factory: makeFactory(),
 });

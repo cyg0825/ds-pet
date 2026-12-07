@@ -77,5 +77,4 @@ describe('open-bridge —— 打开 pet-config', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.equal(calls.length, atStop, '清理后不应再发请求');
   });
-
 });

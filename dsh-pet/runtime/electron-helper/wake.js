@@ -101,7 +101,9 @@
 
   /** 去掉唤醒词：优先按原词直接删；识别结果与配置写法有出入时退回归一化文本。 */
   function stripWake(text, hit) {
-    const direct = String(text || '').split(hit.word).join('');
+    const direct = String(text || '')
+      .split(hit.word)
+      .join('');
     if (direct !== text) return direct;
     const normalized = normalize(text);
     const index = normalized.indexOf(hit.key);
@@ -127,7 +129,9 @@
     if (performance.now() > state.spokenUntil || !state.spokenText) return false;
     const normalized = normalize(text);
     if (!normalized) return false;
-    return normalized === state.spokenText || normalized.includes(state.spokenText) || state.spokenText.includes(normalized);
+    return (
+      normalized === state.spokenText || normalized.includes(state.spokenText) || state.spokenText.includes(normalized)
+    );
   }
 
   /** 每个采集块的峰值与 RMS：静音判定只认峰值，噪声基线认 RMS 就够了。 */

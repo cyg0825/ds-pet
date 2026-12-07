@@ -55,6 +55,9 @@ const browserGlobals = {
   URLSearchParams: 'readonly',
   AbortController: 'readonly',
   AbortSignal: 'readonly',
+  // wake.js：语音唤醒往对话输入框派发 input / keydown 事件
+  Event: 'readonly',
+  KeyboardEvent: 'readonly',
 };
 
 /**
@@ -105,6 +108,8 @@ const scriptGlobals = {
   playClickSound: 'readonly',
   // events.js
   startLoops: 'readonly',
+  // shared-core.js：语音唤醒用 speakNotice / 播报回执订阅
+  PetShared: 'readonly',
 };
 
 export default defineConfig([
