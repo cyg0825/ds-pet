@@ -1,8 +1,8 @@
-# 安装（ds-pet）
+# 安装（@chencrystal/ds-pet）
 
 > 返回 [README](README.md)
 
-插件的 npm 包名是 **`ds-pet`**；仓库目录名仍叫 `dsh-pet`（与上游对齐），两者不同。装的时候填 `ds-pet`。
+插件的 npm 包名是 **`@chencrystal/ds-pet`**；仓库目录名仍叫 `dsh-pet`（与上游对齐），两者不同。装的时候填 `@chencrystal/ds-pet`。
 
 装法取决于你在用哪个 DSH：**桌面应用**用应用内「插件管理」，**`dsh web`** 用命令行，改用源码安装则先 clone 再构建。几条路最终都是把插件装进 profile 的 `node_modules`，效果一样；区别只是入口。
 
@@ -23,7 +23,7 @@ dsh --version   # 验证 dsh 命令可用
 
 ## 方式一：应用内「插件管理」（桌面应用）
 
-直接打开应用内「插件管理」页，在安装框里填 `ds-pet`，不用开终端。需要在终端里操作插件时，用桌面应用自带的那份 CLI。
+直接打开应用内「插件管理」页，在安装框里填 `@chencrystal/ds-pet`，不用开终端。需要在终端里操作插件时，用桌面应用自带的那份 CLI。
 
 ## 方式二：命令行（`dsh web` 与桌面应用）
 
@@ -36,10 +36,10 @@ dsh --version   # 验证 dsh 命令可用
 
 ```sh
 # dsh web
-dsh plugin --profile web add ds-pet
+dsh plugin --profile web add @chencrystal/ds-pet
 
 # 桌面应用（Electron 版）
-dsh plugin --profile desktop add ds-pet
+dsh plugin --profile desktop add @chencrystal/ds-pet
 ```
 
 > **兼容性**：本插件当前在 dsh **`0.2.2-rc.5`** 下开发并测试（`dsh --version` 可查看你的版本）。建议使用相同版本；其他版本如遇问题欢迎反馈。
@@ -91,7 +91,7 @@ dsh plugin --profile web add file:D:/path/to/dsh-pet/dsh-pet
 需要 Node.js，跨平台通用：
 
 ```sh
-npm install -g ds-pet         # 必须 npm 装；dsh plugin add 会装进 profile，bin 不在 PATH 上
+npm install -g @chencrystal/ds-pet         # 必须 npm 装；dsh plugin add 会装进 profile，bin 不在 PATH 上
 dsh-pet-standalone            # http://127.0.0.1:3080/dsh-pet-7340/（端口占用则顺延）
 dsh-pet-standalone --check    # 只体检，不启动
 dsh-pet-standalone --port 3100
