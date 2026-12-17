@@ -42,7 +42,7 @@ dsh plugin --profile web add dsh-pet-ds
 dsh plugin --profile desktop add dsh-pet-ds
 ```
 
-> **兼容性**：本插件当前在 dsh **`0.2.2-rc.5`** 下开发并测试（`dsh --version` 可查看你的版本）。建议使用相同版本；其他版本如遇问题欢迎反馈。
+> **兼容性**：本插件当前在 dsh **`0.3.0-rc.3`** 下开发并测试（`dsh --version` 可查看你的版本），依赖 DSH 0.3 的类型声明与 React 19 客户端运行时；其他版本如遇问题欢迎反馈。
 
 ## 方式三：从源码安装（clone 本仓库后）
 
